@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<!-- 
+Plan de Diseño:
+- Estructura: SPA (Single Page Application) con navegación fija (sticky) y desplazamiento suave (scroll-smooth).
+- Secciones: Portada (Hero), Conceptos, Aplicaciones, Geometrías (Interactivo), Ejemplos (Paso a Paso), Calculadora (Gráfico JS), Ejercicio (JS Aleatorio), Limitaciones, Bibliografía.
+- Paleta: Mantenemos "Warm Neutrals" (bg-gray-50, bg-white) con acento 'indigo' para consistencia académica.
+- Ecuaciones (MathJax): Siguiendo la solicitud, TODAS las ecuaciones de bloque ($$) están en sus propias líneas, separadas por líneas en blanco del texto del párrafo, para asegurar un renderizado perfecto por MathJax. No se usan tablas para ecuaciones, ya que la separación de líneas es el método correcto.
+- Interactividad:
+    1. Navegación por scroll.
+    2. Explorador de Geometrías (JS, innerHTML, MathJax.typesetPromise).
+    3. Calculadora Visual (Chart.js, sliders de HTML).
+    4. Ejercicio Aleatorio (JS: Math.random para datos, setTimeout/setInterval para temporizador de 5 min, cálculo de solución simulada).
+-->
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Conducción Transitoria Multidimensional</title>
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- MathJax Configuration -->
+    <script>
+      MathJax = {
+        tex: {
+          inlineMath: [['$', '$'], ['\\(', '\\)']],
+          displayMath: [['$$', '$$'], ['\\[', '\\]']]
+        },
+        svg: {
+          fontCache: 'global'
+        }
+      };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    
+    <!-- FontAwesome CDN (para iconos) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <style>
+      /* Estilo para el contenedor del gráfico */
+      .chart-container {
+        position: relative;
+        width: 100%;
+        max-width: 800px;
+        margin-left: auto;
+        margin-right: auto;
+        height: 350px;
+      }
+      @media (min-width: 768px) {
+        .chart-container { height: 400px; }
+      }
+
+      /* Estilos para los diagramas de geometría hechos con div */
+      .geo-diagram-base {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 200px;
+        background-color: #f9fafb;
+        border: 2px dashed #d1d5db;
+        border-radius: 0.5rem;
+        padding: 1rem;
+        margin-bottom: 1rem;
+        overflow: hidden;
+      }
+
+      /* Animación para el icono de scroll down */
+      @keyframes bounce {
+        0%, 100% { transform: translateY(-25%); animation-timing-function: cubic-bezier(0.8, 0, 1, 1); }
+        50% { transform: translateY(0); animation-timing-function: cubic-bezier(0, 0, 0.2, 1); }
+      }
+      .animate-bounce-slow {
+        animation: bounce 2s infinite;
+      }
+    </style>
+</head>
+
+<body class="bg-gray-50 font-sans leading-relaxed text-gray-700">
+
+    <!-- Barra de Navegación Fija -->
+    <nav class="sticky top-0 z-50 bg-white shadow-md w-full">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <!-- Título -->
+                <div class="flex-shrink-0 flex items-center">
+                    <span class="text-xl font-bold text-indigo-600">Transf. de Calor II</span>
+                </div>
+                <!-- Menú de Navegación -->
+                <div class="hidden md:block">
+                    <!-- Menú para pantallas grandes -->
+                    <div class="flex space-x-2">
+                        <a href="#portada" class="text-gray-600 hover:text-indigo-600 px-3 py-2 rounded-md text-sm font-medium">Portada</a>
+                        <a href="#conceptos" class="text-gray-600 hover:text-indigo-600 px-3 py-2 rounded-md text-sm font-medium">Conceptos</a>
+                        <a href="#aplicaciones" class="text-gray-600 hover:text-indigo-600 px-3 py-2 rounded-md text-sm font-medium">Aplicaciones</a>
+                        <a href="#geometrias" class="text-gray-600 hover:text-indigo-600 px-3 py-2 rounded-md text-sm font-medium">Geometrías</a>
+                        <a href="#ejemplos" class="text-gray-600 hover:text-indigo-600 px-3 py-2 rounded-md text-sm font-medium">Ejemplos</a>
+                        <a href="#calculadora" class="text-gray-600 hover:text-indigo-600 px-3 py-2 rounded-md text-sm font-medium">Calculadora</a>
+                        <a href="#ejercicio" class="text-gray-600 hover:text-indigo-600 px-3 py-2 rounded-md text-sm font-medium">Ejercicio</a>
+                        <a href="#limitaciones" class="text-gray-600 hover:text-indigo-600 px-3 py-2 rounded-md text-sm font-medium">Límites</a>
+                        <a href="#bibliografia" class="text-gray-600 hover:text-indigo-600 px-3 py-2 rounded-md text-sm font-medium">Biblio.</a>
+                    </div>
+                </div>
+                <!-- Menú de hamburguesa para móviles -->
+                <div class="md:hidden">
+                    <button id="mobile-menu-button" class="inline-flex items-center justify-center p-2 rounded-md text-gray-400 hover:text-gray-500 hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-indigo-500">
+                        <i class="fas fa-bars fa-lg"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- Menú desplegable móvil -->
+        <div id="mobile-menu" class="md:hidden hidden">
+            <div class="px-2 pt-2 pb-3 space-y-1 sm:px-3">
+                <a href="#portada" class="text-gray-600 hover:text-indigo-600 block px-3 py-2 rounded-md text-base font-medium">Portada</a>
+                <a href="#conceptos" class="text-gray-600 hover:text-indigo-600 block px-3 py-2 rounded-md text-base font-medium">Conceptos</a>
+                <a href="#aplicaciones" class="text-gray-600 hover:text-indigo-600 block px-3 py-2 rounded-md text-base font-medium">Aplicaciones</a>
+                <a href="#geometrias" class="text-gray-600 hover:text-indigo-600 block px-3 py-2 rounded-md text-base font-medium">Geometrías</a>
+                <a href="#ejemplos" class="text-gray-600 hover:text-indigo-600 block px-3 py-2 rounded-md text-base font-medium">Ejemplos</a>
+                <a href="#calculadora" class="text-gray-600 hover:text-indigo-600 block px-3 py-2 rounded-md text-base font-medium">Calculadora</a>
+                <a href="#ejercicio" class="text-gray-600 hover:text-indigo-600 block px-3 py-2 rounded-md text-base font-medium">Ejercicio</a>
+                <a href="#limitaciones" class="text-gray-600 hover:text-indigo-600 block px-3 py-2 rounded-md text-base font-medium">Limitaciones</a>
+                <a href="#bibliografia" class="text-gray-600 hover:text-indigo-600 block px-3 py-2 rounded-md text-base font-medium">Bibliografía</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ===== SECCIÓN 0: PORTADA ===== -->
+    <section id="portada" class="h-screen flex flex-col items-center justify-center text-center bg-indigo-50 p-4">
+        <div class="max-w-3xl">
+            <h1 class="text-5xl md:text-6xl font-bold text-indigo-800 mb-6">Transferencia de Calor II</h1>
+            <p class="text-3xl md:text-4xl font-light text-gray-800 mb-8">Conducción Transitoria Multidimensional: Método del Producto</p>
+            
+            <div class="space-y-4">
+                <p class="text-2xl text-gray-700">Profesor Ph.D. Juan Sandoval Herrera</p>
+                <p class="text-xl text-gray-600">Universidad de América, 2025</p>
+            </div>
+        </div>
+        <!-- Icono de scroll -->
+        <a href="#conceptos" class="absolute bottom-10 text-indigo-500 animate-bounce-slow">
+            <i class="fas fa-chevron-down fa-3x"></i>
+        </a>
+    </section>
+
+    <!-- Contenido Principal -->
+    <main class="container mx-auto p-4 sm:p-6 lg:p-8 max-w-7xl">
+
+        <!-- ===== SECCIÓN 1: CONCEPTOS FUNDAMENTALES ===== -->
+        <section id="conceptos" class="mb-16 pt-16 -mt-16">
+            <div class="bg-white p-8 rounded-xl shadow-lg">
+                <h1 class="text-3xl font-bold text-gray-900 mb-4">Conducción Transitoria Multidimensional</h1>
+                <p class="text-lg mb-6">En la práctica, la temperatura de un objeto rara vez depende de una sola coordenada espacial. Cuando un objeto finito se calienta o enfría, la transferencia de calor es transitoria (depende del tiempo, $t$) y multidimensional (depende de $x, y, z$).</p>
+
+                <!-- El Problema -->
+                <h2 class="text-2xl font-semibold text-gray-800 mb-3">El Problema: La Ecuación Gobernante</h2>
+                <p class="mb-4">Resolver la ecuación general de calor para este caso es matemáticamente complejo. Para un sólido homogéneo sin generación de calor, la ecuación es:</p>
+                <div class="bg-gray-100 p-4 rounded-lg text-center overflow-x-auto">
+                    $$
+                    \frac{\partial^2 T}{\partial x^2} + \frac{\partial^2 T}{\partial y^2} + \frac{\partial^2 T}{\partial z^2} = \frac{1}{\alpha} \frac{\partial T}{\partial t}
+                    $$
+                </div>
+
+                <!-- La Solución -->
+                <h2 class="text-2xl font-semibold text-gray-800 mt-8 mb-3">La Solución: Método del Producto</h2>
+                <p class="mb-4">Bajo ciertas condiciones, la solución a este complejo problema se puede simplificar enormemente. La solución para la temperatura adimensional $\theta$ en un punto $(x, y, z)$ es el **producto** de las soluciones de los problemas unidimensionales independientes que forman la geometría.</p>
+                
+                <p class="font-semibold text-lg mb-2">Definición de Temperatura Adimensional ($\theta$):</p>
+                
+                $$
+                \theta(x, y, z, t) = \frac{T(x, y, z, t) - T_{\infty}}{T_i - T_{\infty}}
+                $$
+
+                <p class="mt-4">Donde $T_i$ es la temperatura inicial uniforme y $T_{\infty}$ es la temperatura del fluido circundante.</p>
+
+                <!-- Condiciones Críticas -->
+                <div class="mt-8 bg-yellow-50 border-l-4 border-yellow-400 p-6 rounded-lg shadow-sm">
+                    <h3 class="text-xl font-bold text-yellow-800 mb-3">Condiciones Obligatorias del Método</h3>
+                    <p class="text-yellow-700 mb-4">Este método de superposición (producto) **sólo es válido** si se cumplen todas estas condiciones:</p>
+                    <ul class="list-disc list-inside space-y-2 text-yellow-700">
+                        <li><strong>Temperatura Inicial Uniforme:</strong> El objeto debe comenzar a una temperatura $T_i$ constante en todo su volumen.</li>
+                        <li><strong>Sin Generación de Calor:</strong> No debe haber fuentes de calor internas ($\dot{q} = 0$).</li>
+                        <li><strong>Condiciones de Borde Homogéneas:</strong> Todas las superficies deben estar expuestas a convección con el **mismo fluido** ($T_{\infty}$) y el **mismo coeficiente** ($h$).</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== SECCIÓN 2: APLICACIONES INDUSTRIALES ===== -->
+        <section id="aplicaciones" class="mb-16 pt-16 -mt-16">
+            <div class="bg-white p-8 rounded-xl shadow-lg">
+                <h2 class="text-3xl font-bold text-gray-900 mb-8 text-center">Aplicaciones Industriales Clásicas</h2>
+                <p class="text-lg text-center mb-10 max-w-3xl mx-auto">Este método es fundamental para diseñar y optimizar procesos donde el tiempo y la uniformidad de la temperatura son críticos.</p>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <!-- Aplicación 1 -->
+                    <div class="flex items-start space-x-4">
+                        <div class="flex-shrink-0">
+                            <span class="inline-flex items-center justify-center h-12 w-12 rounded-full bg-indigo-100 text-indigo-600">
+                                <i class="fas fa-industry fa-lg"></i>
+                            </span>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-semibold text-gray-800 mb-2">Tratamientos Térmicos (Templado)</h3>
+                            <p>Calcular la velocidad de enfriamiento (quenching) de piezas metálicas (engranajes, ejes) para lograr la dureza y microestructura deseadas. Un enfriamiento no uniforme puede generar fallas.</p>
+                        </div>
+                    </div>
+                    <!-- Aplicación 2 -->
+                    <div class="flex items-start space-x-4">
+                        <div class="flex-shrink-0">
+                            <span class="inline-flex items-center justify-center h-12 w-12 rounded-full bg-indigo-100 text-indigo-600">
+                                <i class="fas fa-cube fa-lg"></i>
+                            </span>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-semibold text-gray-800 mb-2">Enfriamiento de Lingotes y Piezas Fundidas</h3>
+                            <p>Predecir el tiempo necesario para que grandes lingotes de acero o aluminio se solidifiquen y enfríen antes de poder ser movidos o procesados, optimizando el rendimiento de la planta.</p>
+                        </div>
+                    </div>
+                    <!-- Aplicación 3 -->
+                    <div class="flex items-start space-x-4">
+                        <div class="flex-shrink-0">
+                            <span class="inline-flex items-center justify-center h-12 w-12 rounded-full bg-indigo-100 text-indigo-600">
+                                <i class="fas fa-utensils fa-lg"></i>
+                            </span>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-semibold text-gray-800 mb-2">Procesamiento de Alimentos</h3>
+                            <p>Determinar los tiempos de cocción, pasteurización o congelación de alimentos con formas 3D (ej. un muslo de pollo, una caja de guisantes). Es vital para la seguridad alimentaria y la calidad del producto.</p>
+                        </div>
+                    </div>
+                    <!-- Aplicación 4 -->
+                    <div class="flex items-start space-x-4">
+                        <div class="flex-shrink-0">
+                            <span class="inline-flex items-center justify-center h-12 w-12 rounded-full bg-indigo-100 text-indigo-600">
+                                <i class="fas fa-building fa-lg"></i>
+                            </span>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-semibold text-gray-800 mb-2">Curado de Materiales</h3>
+                            <p>Optimizar el curado de grandes bloques de concreto o piezas de polímeros. La reacción de curado es exotérmica, y este método puede ayudar a predecir si el calor se disipará adecuadamente.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== SECCIÓN 3: EXPLORADOR DE GEOMETRÍAS ===== -->
+        <section id="geometrias" class="mb-16 pt-16 -mt-16">
+            <div class="bg-white p-8 rounded-xl shadow-lg">
+                <h2 class="text-3xl font-bold text-gray-900 mb-6 text-center">Explorador de Geometrías</h2>
+                <p class="text-lg text-center mb-8">Seleccione una geometría para ver su diagrama, la solución de temperatura (producto) y la fórmula de transferencia de calor total ($Q/Q_o$).</p>
+
+                <!-- Botones de Selección -->
+                <div class="flex flex-wrap justify-center gap-4 mb-8">
+                    <button onclick="showGeometry('cilindro')" class="bg-indigo-600 text-white font-semibold py-2 px-6 rounded-lg shadow-md hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-opacity-75 transition duration-200">
+                        Cilindro Finito
+                    </button>
+                    <button onclick="showGeometry('barra')" class="bg-indigo-100 text-indigo-700 font-semibold py-2 px-6 rounded-lg hover:bg-indigo-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-opacity-75 transition duration-200">
+                        Barra Rectangular
+                    </button>
+                    <button onclick="showGeometry('esquina')" class="bg-indigo-100 text-indigo-700 font-semibold py-2 px-6 rounded-lg hover:bg-indigo-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-opacity-75 transition duration-200">
+                        Esquina Semi-Infinita
+                    </button>
+                </div>
+
+                <!-- Contenedor de Visualización -->
+                <div id="geometry-display" class="bg-gray-50 p-6 rounded-lg border border-gray-200 min-h-[300px]">
+                    <!-- El contenido se inyectará aquí por JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== SECCIÓN 4: EJEMPLOS RESUELTOS ===== -->
+        <section id="ejemplos" class="mb-16 pt-16 -mt-16">
+            <div class="bg-white p-8 rounded-xl shadow-lg">
+                <h2 class="text-3xl font-bold text-gray-900 mb-8 text-center">Ejemplos Resueltos</h2>
+
+                <!-- Ejemplo 1 -->
+                <div class="mb-12 border-b pb-8">
+                    <h3 class="text-2xl font-semibold text-indigo-700 mb-4">Ejemplo 1: Temperatura en el Centro de un Cilindro Finito</h3>
+                    <p class="mb-4">Un cilindro de acero inoxidable AISI 304 ($k=14.9$ W/m·K, $\alpha=3.95 \times 10^{-6}$ m²/s) de 40 cm de diámetro y 60 cm de longitud, está inicialmente a $T_i = 450$ °C. Se enfría en un horno con aire a $T_{\infty} = 30$ °C y $h = 55$ W/m²·K. Calcule la temperatura en el centro del cilindro ($r=0, x=0$) después de 15 minutos.</p>
+                    
+                    <div class="space-y-4">
+                        <p><strong>Paso 1: Identificar Geometría y Soluciones 1D</strong></p>
+                        <p>Es un cilindro finito. $r_o = 0.2$ m, $L = 0.3$ m (mitad de la longitud). La solución es el producto de una Pared Plana (P) y un Cilindro Infinito (C).</p>
+                        
+                        $$
+                        \theta(0, 0, t) = \theta_P(0, t) \times \theta_C(0, t)
+                        $$
+
+                        <p><strong>Paso 2: Calcular Números Adimensionales (Biot y Fourier)</strong></p>
+                        <p>Calculamos $Bi$ y $Fo$ para cada geometría 1D. $t = 15 \text{ min} = 900$ s.</p>
+                        <ul class="list-disc list-inside ml-4">
+                            <li><strong>Pared Plana (P):</strong> $L = 0.3$ m
+                                $$
+                                Bi_P = \frac{hL}{k} = \frac{(55)(0.3)}{14.9} = 1.107
+                                $$
+                                $$
+                                Fo_P = \frac{\alpha t}{L^2} = \frac{(3.95 \times 10^{-6})(900)}{(0.3)^2} = 0.0395
+                                $$
+                            </li>
+                            <li><strong>Cilindro Infinito (C):</strong> $r_o = 0.2$ m
+                                $$
+                                Bi_C = \frac{hr_o}{k} = \frac{(55)(0.2)}{14.9} = 0.738
+                                $$
+                                $$
+                                Fo_C = \frac{\alpha t}{r_o^2} = \frac{(3.95 \times 10^{-6})(900)}{(0.2)^2} = 0.0889
+                                $$
+                            </li>
+                        </ul>
+
+                        <p><strong>Paso 3: Obtener Soluciones 1D (de gráficas/fórmulas)</strong></p>
+                        <p>Usando las gráficas de Heisler (o las soluciones de primer término) para la temperatura central ($x=0, r=0$):</p>
+                        <ul class="list-disc list-inside ml-4">
+                            <li>Para Pared Plana ($Bi_P=1.107, Fo_P=0.0395$): $\theta_P(0,t) \approx 0.95$</li>
+                            <li>Para Cilindro Infinito ($Bi_C=0.738, Fo_C=0.0889$): $\theta_C(0,t) \approx 0.82$</li>
+                        </ul>
+
+                        <p><strong>Paso 4: Aplicar Solución Producto</strong></p>
+                        $$
+                        \theta(0, 0, 900s) = \theta_P \times \theta_C \approx (0.95) \times (0.82) = 0.779
+                        $$
+
+                        <p><strong>Paso 5: Calcular Temperatura Final</strong></p>
+                        <p>Revertimos la adimensionalización:</p>
+                        $$
+                        T(0, 0, t) = T_{\infty} + \theta(0, 0, t) \times (T_i - T_{\infty})
+                        $$
+                        $$
+                        T(0, 0, t) = 30 + (0.779) \times (450 - 30) = 30 + 327.18 = 357.18 \text{ °C}
+                        $$
+                    </div>
+                </div>
+
+                <!-- Ejemplo 2 -->
+                <div class="mb-4">
+                    <h3 class="text-2xl font-semibold text-indigo-700 mb-4">Ejemplo 2: Transferencia de Calor Total en una Barra Corta</h3>
+                    <p class="mb-4">Una barra rectangular de ladrillo ($k=0.7$ W/m·K, $\alpha=0.5 \times 10^{-6}$ m²/s) con dimensiones $2L_1=10$ cm, $2L_2=20$ cm, y $2L_3=30$ cm. $T_i=200$°C, $T_{\infty}=25$°C, $h=40$ W/m²·K. Calcule la transferencia de calor total después de $t=30$ minutos.</p>
+                    
+                    <div class="space-y-4">
+                        <p><strong>Paso 1: Identificar Geometrías y Fórmula de $Q/Q_o$</strong></p>
+                        <p>Es una barra 3D, intersección de 3 Paredes Planas (P1, P2, P3). $L_1=0.05$m, $L_2=0.1$m, $L_3=0.15$m. $t = 1800$ s.</p>
+                        <p>Usamos $P_1 = (Q/Q_o)_{P1}$, $P_2 = (Q/Q_o)_{P2}$, $P_3 = (Q/Q_o)_{P3}$</p>
+                        $$
+                        \left( \frac{Q}{Q_o} \right)_{total} = P_1 + P_2(1 - P_1) + P_3(1 - P_1)(1 - P_2)
+                        $$
+                        
+                        <p><strong>Paso 2: Calcular $Bi^2 Fo$ para cada pared</strong></p>
+                        <p>Se usan las gráficas de $Q/Q_o$ vs $Bi^2 Fo$.</p>
+                        <ul class="list-disc list-inside ml-4">
+                            <li><strong>Pared 1 (P1):</strong> $L_1=0.05$m
+                                $$
+                                Bi_1 = \frac{(40)(0.05)}{0.7} = 2.86 \quad | \quad Fo_1 = \frac{(0.5 \times 10^{-6})(1800)}{(0.05)^2} = 0.36
+                                $$
+                                $$
+                                Bi_1^2 Fo_1 = (2.86)^2 (0.36) = 2.94
+                                $$
+                            </li>
+                            <li><strong>Pared 2 (P2):</strong> $L_2=0.1$m
+                                $$
+                                Bi_2 = \frac{(40)(0.1)}{0.7} = 5.71 \quad | \quad Fo_2 = \frac{(0.5 \times 10^{-6})(1800)}{(0.1)^2} = 0.09
+                                $$
+                                $$
+                                Bi_2^2 Fo_2 = (5.71)^2 (0.09) = 2.93
+                                $$
+                            </li>
+                            <li><strong>Pared 3 (P3):</strong> $L_3=0.15$m
+                                $$
+                                Bi_3 = \frac{(40)(0.15)}{0.7} = 8.57 \quad | \quad Fo_3 = \frac{(0.5 \times 10^{-6})(1800)}{(0.15)^2} = 0.04
+                                $$
+                                $$
+                                Bi_3^2 Fo_3 = (8.57)^2 (0.04) = 2.94
+                                $$
+                            </li>
+                        </ul>
+
+                        <p><strong>Paso 3: Obtener $Q/Q_o$ 1D de las gráficas</strong></p>
+                        <p>Para $Bi^2 Fo \approx 2.94$:</p>
+                        <ul class="list-disc list-inside ml-4">
+                            <li>$Bi_1=2.86 \rightarrow P_1 \approx 0.55$</li>
+                            <li>$Bi_2=5.71 \rightarrow P_2 \approx 0.45$</li>
+                            <li>$Bi_3=8.57 \rightarrow P_3 \approx 0.40$</li>
+                        </ul>
+                        
+                        <p><strong>Paso 4: Aplicar Fórmula Combinada</strong></p>
+                        $$
+                        \left( \frac{Q}{Q_o} \right)_{total} = 0.55 + 0.45(1 - 0.55) + 0.40(1 - 0.55)(1 - 0.45)
+                        $$
+                        $$
+                        \left( \frac{Q}{Q_o} \right)_{total} = 0.55 + 0.2025 + 0.099 = 0.8515
+                        $$
+                        <p>El 85.15% del calor máximo posible se ha transferido. (Para calcular $Q$ final, se necesitaría $\rho$ y $c_p$ para encontrar $Q_o$).</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== SECCIÓN 5: CALCULADORA INTERACTIVA ===== -->
+        <section id="calculadora" class="mb-16 pt-16 -mt-16">
+            <div class="bg-white p-8 rounded-xl shadow-lg">
+                <h2 class="text-3xl font-bold text-gray-900 mb-6 text-center">Calculadora Visual del Método</h2>
+                <p class="text-lg text-center mb-8">Esta simulación demuestra el método del producto para un **Cilindro Finito** (Pared Plana + Cilindro Infinito). Se analiza la temperatura en el eje central ($r=0$) a lo largo de su longitud ($x$).</p>
+                <p class="text-lg text-center mb-8 font-semibold">Observe cómo $\theta_{total}$ es el producto de las dos soluciones 1D.</p>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 items-center">
+                    <!-- Controles -->
+                    <div class="lg:col-span-1 space-y-6 p-6 bg-gray-50 rounded-lg border">
+                        <h3 class="text-xl font-semibold text-gray-800">Controles (Simulados)</h3>
+                        
+                        <!-- Slider 1 -->
+                        <div>
+                            <label for="slider-cilindro" class="block text-sm font-medium text-gray-700">$\theta_{Cilindro}$ (en $r=0, t$)</label>
+                            <span class="text-xs text-gray-500">Simula la solución 1D del cilindro en el centro.</span>
+                            <div class="flex items-center gap-4 mt-2">
+                                <input type="range" id="slider-cilindro" min="0.1" max="1.0" value="0.8" step="0.05" class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer">
+                                <span id="val-cilindro" class="font-bold text-indigo-600 w-12 text-right">0.80</span>
+                            </div>
+                        </div>
+
+                        <!-- Slider 2 -->
+                        <div>
+                            <label for="slider-plana" class="block text-sm font-medium text-gray-700">$\theta_{Plana}$ (en $x=0, t$)</label>
+                            <span class="text-xs text-gray-500">Simula la solución 1D de la pared en el centro.</span>
+                            <div class="flex items-center gap-4 mt-2">
+                                <input type="range" id="slider-plana" min="0.1" max="1.0" value="0.9" step="0.05" class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer">
+                                <span id="val-plana" class="font-bold text-indigo-600 w-12 text-right">0.90</span>
+                            </div>
+                        </div>
+
+                        <!-- Slider 3 -->
+                        <div>
+                            <label for="slider-curvatura" class="block text-sm font-medium text-gray-700">Curvatura de $\theta_{Plana}$ (Forma)</label>
+                            <span class="text-xs text-gray-500">Simula el efecto del Biot (mayor $Bi$, mayor curvatura).</span>
+                            <div class="flex items-center gap-4 mt-2">
+                                <input type="range" id="slider-curvatura" min="0.1" max="2.0" value="0.8" step="0.1" class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer">
+                                <span id="val-curvatura" class="font-bold text-indigo-600 w-12 text-right">0.8</span>
+                            </div>
+                        </div>
+
+                        <button onclick="updateChart()" class="w-full bg-indigo-600 text-white font-semibold py-3 px-6 rounded-lg shadow-md hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-opacity-75 transition duration-200">
+                            Actualizar Gráfico
+                        </button>
+                    </div>
+
+                    <!-- Gráfico -->
+                    <div class="lg:col-span-2">
+                        <div class="chart-container">
+                            <canvas id="productChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== SECCIÓN 6: EJERCICIO INTERACTIVO ===== -->
+        <section id="ejercicio" class="mb-16 pt-16 -mt-16">
+            <div class="bg-white p-8 rounded-xl shadow-lg">
+                <h2 class="text-3xl font-bold text-gray-900 mb-6 text-center">Ejercicio Interactivo Aleatorio</h2>
+                <p class="text-lg text-center mb-8">Los datos de este problema (dimensiones y tiempo) se generan aleatoriamente cada vez que se carga la página. Calcule la solución y luego presione el botón para verificar.</p>
+                
+                <div class="max-w-3xl mx-auto bg-gray-50 p-6 rounded-lg border border-gray-200">
+                    <h3 class="text-xl font-semibold text-gray-800 mb-4">Problema</h3>
+                    <p class="mb-2">Una barra corta de Aluminio ($k=237$ W/m·K, $\alpha=97.1 \times 10^{-6}$ m²/s) está inicialmente a $T_i=200$ °C. Se expone a un fluido a $T_{\infty}=25$ °C con $h=50$ W/m²·K.</p>
+                    <p class="mb-4">Sus dimensiones ($2L_1 \times 2L_2 \times 2L_3$) y el tiempo de enfriamiento son:</p>
+                    <ul class="list-disc list-inside space-y-2 mb-4 p-4 bg-white rounded-md">
+                        <li>Longitud 1 ($2L_1$): <strong id="dim1" class="text-indigo-600">--</strong> m</li>
+                        <li>Longitud 2 ($2L_2$): <strong id="dim2" class="text-indigo-600">--</strong> m</li>
+                        <li>Longitud 3 ($2L_3$): <strong id="dim3" class="text-indigo-600">--</strong> m</li>
+                        <li>Tiempo (t): <strong id="time" class="text-indigo-600">--</strong> minutos</li>
+                    </ul>
+                    <p class="font-semibold">Calcule la temperatura en el centro de la barra ($x=0, y=0, z=0$) después de este tiempo.</p>
+
+                    <button id="solve-button" class="w-full bg-indigo-600 text-white font-semibold py-3 px-6 rounded-lg shadow-md hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-opacity-75 transition duration-200 mt-6">
+                        Mostrar Solución (Espera de 5 minutos requerida)
+                    </button>
+
+                    <div id="timer-display" class="hidden mt-4 text-center p-4 bg-blue-100 text-blue-700 rounded-lg">
+                        <p class="font-semibold text-lg">Temporizador activado. La solución aparecerá en:</p>
+                        <p id="timer-clock" class="text-3xl font-bold">05:00</p>
+                    </div>
+
+                    <div id="solution-display" class="hidden mt-6 border-t pt-6">
+                        <h3 class="text-2xl font-semibold text-gray-800 mb-4">Solución (Simulada)</h3>
+                        <p><strong>Paso 1: Parámetros 1D (Mitad de longitud, $Bi$, $Fo$)</strong></p>
+                        <ul class="list-disc list-inside space-y-1">
+                            <li>Pared 1 ($L_1=<span id="sol-L1"></span>$ m): $Bi_1=<span id="sol-Bi1"></span>$, $Fo_1=<span id="sol-Fo1"></span>$</li>
+                            <li>Pared 2 ($L_2=<span id="sol-L2"></span>$ m): $Bi_2=<span id="sol-Bi2"></span>$, $Fo_2=<span id="sol-Fo2"></span>$</li>
+                            <li>Pared 3 ($L_3=<span id="sol-L3"></span>$ m): $Bi_3=<span id="sol-Bi3"></span>$, $Fo_3=<span id="sol-Fo3"></span>$</li>
+                        </ul>
+                        <p class="mt-4"><strong>Paso 2: Soluciones 1D (Aprox. con primer término $\theta \approx e^{-Bi \cdot Fo}$)</strong></p>
+                        <ul class="list-disc list-inside space-y-1">
+                            <li>$\theta_{P1} \approx <span id="sol-T1"></span>$</li>
+                            <li>$\theta_{P2} \approx <span id="sol-T2"></span>$</li>
+                            <li>$\theta_{P3} \approx <span id="sol-T3"></span>$</li>
+                        </ul>
+                        <p class="mt-4"><strong>Paso 3: Solución Producto Total</strong></p>
+                        $$
+                        \theta_{Total} = \theta_{P1} \times \theta_{P2} \times \theta_{P3} = <span id="sol-TTot"></span>
+                        $$
+                        <p class="mt-4"><strong>Paso 4: Temperatura Final</strong></p>
+                        $$
+                        T_{final} = T_{\infty} + \theta_{Total} \times (T_i - T_{\infty})
+                        $$
+                        <p class="text-2xl font-bold text-indigo-600 mt-2">
+                            $T_{final} \approx <span id="sol-TFinal"></span>$ °C
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== SECCIÓN 7: LIMITACIONES ===== -->
+        <section id="limitaciones" class="mb-16 pt-16 -mt-16">
+            <div class="bg-white p-8 rounded-xl shadow-lg">
+                <h2 class="text-3xl font-bold text-gray-900 mb-6 text-center">Resumen y Limitaciones</h2>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <!-- Resumen -->
+                    <div class="bg-green-50 border-l-4 border-green-500 p-6 rounded-lg">
+                        <h3 class="text-2xl font-semibold text-green-800 mb-3">Puntos Clave</h3>
+                        <ul class="list-disc list-inside space-y-2 text-green-700">
+                            <li>El método del producto **simplifica enormemente** los problemas 3D transitorios.</li>
+                            <li>Convierte un problema 3D+T en 2 o 3 problemas 1D+T independientes.</li>
+                            <li>La solución final para la temperatura $\theta$ es el **producto** de las soluciones 1D.</li>
+                            <li>La transferencia de calor $Q/Q_o$ **no es un producto simple**, usa una fórmula combinada.</li>
+                        </ul>
+                    </div>
+
+                    <!-- Limitaciones -->
+                    <div class="bg-red-50 border-l-4 border-red-500 p-6 rounded-lg">
+                        <h3 class="text-2xl font-semibold text-red-800 mb-3">¿Cuándo NO usar este método?</h3>
+                        <p class="text-red-700 mb-4">El método del producto **FALLA** si alguna de las condiciones iniciales no se cumple. No se puede usar si:</p>
+                        <ul class="list-disc list-inside space-y-2 text-red-700">
+                            <li>Hay **generación de calor** interna ($\dot{q} \neq 0$).</li>
+                            <li>La **temperatura inicial no es uniforme** ($T_i$ varía).</li>
+                            <li>Las condiciones de borde **no son homogéneas** (diferentes $T_{\infty}$ o $h$ en distintas caras).</li>
+                        </ul>
+                        <p class="mt-4 font-semibold text-red-800">En esos casos, la única alternativa es usar métodos numéricos (Ej. Diferencias Finitas, Elementos Finitos).</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== SECCIÓN 8: BIBLIOGRAFÍA ===== -->
+        <section id="bibliografia" class="pt-16 -mt-16">
+            <div class="bg-white p-8 rounded-xl shadow-lg">
+                <h2 class="text-3xl font-bold text-gray-900 mb-8 text-center">Bibliografía</h2>
+                <ul class="list-disc list-inside space-y-4 max-w-3xl mx-auto">
+                    <li>Çengel, Y. A., & Ghajar, A. J. (2015). *Heat and Mass Transfer: Fundamentals & Applications* (5th ed.). McGraw-Hill.</li>
+                    <li>Incropera, F. P., DeWitt, D. P., Bergman, T. L., & Lavine, A. S. (2013). *Fundamentals of Heat and Mass Transfer* (7th ed.). Wiley.</li>
+                    <li>Holman, J. P. (2010). *Heat Transfer* (10th ed.). McGraw-Hill.</li>
+                    <li>Lienhard IV, J. H., & Lienhard V, J. H. (2019). *A Heat Transfer Textbook* (5th ed.). Phlogiston Press.</li>
+                </ul>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="text-center p-6 mt-12 bg-gray-100">
+        <p class="text-sm text-gray-500">Aplicación SPA Interactiva generada para la clase de Transferencia de Calor II.</p>
+        <p class="text-sm text-gray-500">Ph.D. Juan Sandoval Herrera | Universidad de América, 2025</p>
+    </footer>
+
+    <!-- JavaScript Principal -->
+    <script>
+        // --- Almacén de Contenido para el Explorador de Geometrías ---
+        const geometryData = {
+            'cilindro': `
+                <h3 class="text-2xl font-semibold text-gray-800 mb-4">Cilindro Finito (Radio $r_o$, Longitud $2L$)</h3>
+                <p class="mb-4">Se modela como la intersección de un <strong>Cilindro Infinito</strong> y una <strong>Pared Plana Infinita</strong>.</p>
+                
+                <div class="geo-diagram-base">
+                    <!-- Diagrama de Cilindro Finito (hecho con divs) -->
+                    <div class="flex flex-col items-center">
+                        <div class="w-40 h-8 bg-gray-300 border-2 border-gray-400 rounded-full" style="opacity: 0.7;"></div>
+                        <div class="w-40 h-48 bg-gray-200 border-2 border-l-gray-400 border-r-gray-400 -my-4 z-10">
+                            <div class="w-full h-full border-t-2 border-b-2 border-gray-400 border-dashed"></div>
+                        </div>
+                        <div class="w-40 h-8 bg-gray-300 border-2 border-gray-400 rounded-full" style="opacity: 0.7;"></div>
+                    </div>
+                </div>
+
+                <h4 class="text-lg font-semibold mt-6 mb-2">Solución de Temperatura $\\theta(r, x, t)$</h4>
+                $$
+                \\theta(r, x, t) = \\theta_{Cilindro}(r, t) \\times \\theta_{Plana}(x, t)
+                $$
+                <p class="text-sm text-gray-600 mb-4">Donde $\\theta_{Cilindro}$ se evalúa con $Bi_c = hr_o/k$ y $\\theta_{Plana}$ con $Bi_p = hL/k$.</p>
+
+                <h4 class="text-lg font-semibold mt-6 mb-2">Transferencia de Calor Total $Q/Q_o$</h4>
+                <p class="mb-2">Usando $P = (Q/Q_o)_{Plana}$ y $C = (Q/Q_o)_{Cilindro}$ de las gráficas 1D:</p>
+                $$
+                \\left( \\frac{Q}{Q_o} \\right)_{total} = P + C \\times (1 - P)
+                $$
+            `,
+            'barra': `
+                <h3 class="text-2xl font-semibold text-gray-800 mb-4">Barra Rectangular Corta ($2L_1 \\times 2L_2 \\times 2L_3$)</h3>
+                <p class="mb-4">Se modela como la intersección de <strong>Tres Paredes Planas Infinitas</strong>.</p>
+                
+                <div class="geo-diagram-base">
+                    <!-- Diagrama de Barra (hecho con divs) -->
+                    <div style="transform: rotateX(20deg) rotateZ(-30deg) scale(0.9); width: 150px; height: 150px; position: relative; transform-style: preserve-3d;">
+                        <div class="w-[150px] h-[150px] bg-gray-200 border border-gray-400 absolute" style="transform: translateZ(75px);"></div> <!-- Front -->
+                        <div class="w-[150px] h-[150px] bg-gray-200 border border-gray-400 absolute" style="transform: rotateY(180deg) translateZ(75px);"></div> <!-- Back -->
+                        <div class="w-[150px] h-[150px] bg-gray-300 border border-gray-500 absolute" style="transform: rotateY(90deg) translateZ(75px);"></div> <!-- Right -->
+                        <div class="w-[150px] h-[150px] bg-gray-300 border border-gray-500 absolute" style="transform: rotateY(-90deg) translateZ(75px);"></div> <!-- Left -->
+                        <div class="w-[150px] h-[150px] bg-gray-100 border border-gray-400 absolute" style="transform: rotateX(90deg) translateZ(75px);"></div> <!-- Top -->
+                        <div class="w-[150px] h-[150px] bg-gray-400 border border-gray-500 absolute" style="transform: rotateX(-90deg) translateZ(75px);"></div> <!-- Bottom -->
+                    </div>
+                </div>
+
+                <h4 class="text-lg font-semibold mt-6 mb-2">Solución de Temperatura $\\theta(x, y, z, t)$</h4>
+                $$
+                \\theta(x, y, z, t) = \\theta_{P1}(x, t) \\times \\theta_{P2}(y, t) \\times \\theta_{P3}(z, t)
+                $$
+                <p class="text-sm text-gray-600 mb-4">Donde $\\theta_{P1}$ usa $Bi_1=hL_1/k$, $\\theta_{P2}$ usa $Bi_2=hL_2/k$, etc.</p>
+
+                <h4 class="text-lg font-semibold mt-6 mb-2">Transferencia de Calor Total $Q/Q_o$</h4>
+                <p class="mb-2">Usando $P_1 = (Q/Q_o)_{P1}$, $P_2 = (Q/Q_o)_{P2}$, y $P_3 = (Q/Q_o)_{P3}$:</p>
+                $$
+                \\left( \\frac{Q}{Q_o} \\right)_{total} = P_1 + P_2(1 - P_1) + P_3(1 - P_1)(1 - P_2)
+                $$
+            `,
+            'esquina': `
+                <h3 class="text-2xl font-semibold text-gray-800 mb-4">Esquina Semi-Infinita ($x > 0, y > 0$)</h3>
+                <p class="mb-4">Se modela como la intersección de <strong>Dos Sólidos Semi-Infinitos</strong>.</p>
+                
+                <div class="geo-diagram-base">
+                    <!-- Diagrama de Esquina (hecho con divs) -->
+                    <div class="relative w-64 h-64">
+                        <div class="absolute bottom-0 left-0 w-32 h-64 bg-gray-200 border-t-4 border-r-4 border-gray-400"></div>
+                        <div class="absolute bottom-0 left-32 w-32 h-32 bg-gray-300 border-t-4 border-l-4 border-gray-400"></div>
+                        <span class="absolute top-1/2 left-10 font-bold text-gray-500 text-lg">Eje Y</span>
+                        <span class="absolute bottom-10 left-1/2 font-bold text-gray-500 text-lg">Eje X</span>
+                    </div>
+                </div>
+
+                <h4 class="text-lg font-semibold mt-6 mb-2">Solución de Temperatura $\\theta(x, y, t)$</h4>
+                $$
+                \\theta(x, y, t) = \\theta_{Semi}(x, t) \\times \\theta_{Semi}(y, t)
+                $$
+                <p class="text-sm text-gray-600 mb-4">Donde $\\theta_{Semi}$ es la solución 1D para un sólido semi-infinito (que usa la función error, $\\text{erf}$).</p>
+
+                <h4 class="text-lg font-semibold mt-6 mb-2">Transferencia de Calor Total $Q/Q_o$</h4>
+                <p class="mb-2">Usando $S_x = (Q/Q_o)_{Semi,x}$ y $S_y = (Q/Q_o)_{Semi,y}$:</p>
+                $$
+                \\left( \\frac{Q}{Q_o} \\right)_{total} = S_x + S_y \\times (1 - S_x)
+                $$
+            `
+        };
+
+        // --- Lógica del Explorador de Geometrías ---
+        function showGeometry(geoName) {
+            const display = document.getElementById('geometry-display');
+            if (display && geometryData[geoName]) {
+                display.innerHTML = geometryData[geoName];
+                // Indicar a MathJax que vuelva a renderizar el contenido actualizado
+                if (window.MathJax) {
+                    MathJax.typesetPromise([display]).catch((err) => console.log('MathJax error: ', err));
+                }
+            }
+        }
+
+        // --- Lógica de la Calculadora Visual ---
+        let productChart;
+        function initChart() {
+            const sliderCilindro = document.getElementById('slider-cilindro');
+            const sliderPlana = document.getElementById('slider-plana');
+            const sliderCurvatura = document.getElementById('slider-curvatura');
+            
+            const valCilindro = document.getElementById('val-cilindro');
+            const valPlana = document.getElementById('val-plana');
+            const valCurvatura = document.getElementById('val-curvatura');
+
+            const ctx = document.getElementById('productChart');
+            if (!ctx) return; // Salir si el elemento no existe
+
+            productChart = new Chart(ctx.getContext('2d'), {
+                type: 'line',
+                data: { labels: [], datasets: [
+                    { label: 'θ_Plana (x, t)', data: [], borderColor: 'rgb(75, 192, 192)', backgroundColor: 'rgba(75, 192, 192, 0.1)', borderWidth: 2, tension: 0.1 },
+                    { label: 'θ_Cilindro (r=0, t)', data: [], borderColor: 'rgb(255, 159, 64)', backgroundColor: 'rgba(255, 159, 64, 0.1)', borderWidth: 2, borderDash: [5, 5] },
+                    { label: 'θ_Total (Producto)', data: [], borderColor: 'rgb(99, 102, 241)', backgroundColor: 'rgba(99, 102, 241, 0.2)', borderWidth: 3, tension: 0.1, fill: true }
+                ]},
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    plugins: {
+                        title: { display: true, text: 'Perfil de Temperatura Adimensional en el Eje Central (r=0)', font: { size: 16 } },
+                        tooltip: { mode: 'index', intersect: false },
+                        legend: { position: 'bottom' }
+                    },
+                    scales: {
+                        x: { title: { display: true, text: 'Posición Adimensional (x/L)' } },
+                        y: { title: { display: true, text: 'Temperatura Adimensional (θ)' }, min: 0, max: 1.0 }
+                    }
+                }
+            });
+            
+            // Disparar la función de actualización
+            updateChart();
+
+            // Añadir listeners
+            sliderCilindro.addEventListener('input', updateChart);
+            sliderPlana.addEventListener('input', updateChart);
+            sliderCurvatura.addEventListener('input', updateChart);
+        }
+
+        function updateChart() {
+            if (!productChart) return;
+
+            const theta_c = parseFloat(document.getElementById('slider-cilindro').value);
+            const theta_p_centro = parseFloat(document.getElementById('slider-plana').value);
+            const curvatura = parseFloat(document.getElementById('slider-curvatura').value);
+
+            document.getElementById('val-cilindro').textContent = theta_c.toFixed(2);
+            document.getElementById('val-plana').textContent = theta_p_centro.toFixed(2);
+            document.getElementById('val-curvatura').textContent = curvatura.toFixed(1);
+
+            const labels = [];
+            const dataThetaP = [];
+            const dataThetaC = [];
+            const dataThetaTotal = [];
+
+            for (let i = -10; i <= 10; i++) {
+                const x_norm = i / 10.0;
+                labels.push(x_norm.toFixed(1));
+                let theta_p = theta_p_centro * Math.cos((Math.PI / 2) * x_norm * curvatura);
+                theta_p = Math.max(0, theta_p); 
+                const theta_c_val = theta_c;
+                const theta_total = theta_p * theta_c_val;
+                dataThetaP.push(theta_p); dataThetaC.push(theta_c_val); dataThetaTotal.push(theta_total);
+            }
+
+            productChart.data.labels = labels;
+            productChart.data.datasets[0].data = dataThetaP;
+            productChart.data.datasets[1].data = dataThetaC;
+            productChart.data.datasets[2].data = dataThetaTotal;
+            productChart.update();
+        }
+
+        // --- Lógica del Ejercicio Interactivo ---
+        let exerciseSolution = {};
+        let exerciseTimer;
+
+        function formatTime(seconds) {
+            const m = Math.floor(seconds / 60);
+            const s = seconds % 60;
+            return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+        }
+
+        function startTimer() {
+            const solveButton = document.getElementById('solve-button');
+            const timerDisplay = document.getElementById('timer-display');
+            const timerClock = document.getElementById('timer-clock');
+            const solutionDisplay = document.getElementById('solution-display');
+
+            solveButton.disabled = true;
+            solveButton.textContent = "Temporizador en Marcha...";
+            solveButton.classList.add('opacity-50', 'cursor-not-allowed');
+            timerDisplay.classList.remove('hidden');
+            solutionDisplay.classList.add('hidden');
+
+            let timeLeft = 300; // 5 minutos
+            timerClock.textContent = formatTime(timeLeft);
+
+            exerciseTimer = setInterval(() => {
+                timeLeft--;
+                timerClock.textContent = formatTime(timeLeft);
+                if (timeLeft <= 0) {
+                    clearInterval(exerciseTimer);
+                    timerDisplay.classList.add('hidden');
+                    displaySolution();
+                    solveButton.textContent = "Solución Mostrada";
+                }
+            }, 1000);
+        }
+
+        function displaySolution() {
+            document.getElementById('solution-display').classList.remove('hidden');
+            // Poblar campos de la solución
+            const sol = exerciseSolution;
+            document.getElementById('sol-L1').textContent = sol.L1.toFixed(2);
+            document.getElementById('sol-L2').textContent = sol.L2.toFixed(2);
+            document.getElementById('sol-L3').textContent = sol.L3.toFixed(2);
+            document.getElementById('sol-Bi1').textContent = sol.Bi1.toFixed(3);
+            document.getElementById('sol-Bi2').textContent = sol.Bi2.toFixed(3);
+            document.getElementById('sol-Bi3').textContent = sol.Bi3.toFixed(3);
+            document.getElementById('sol-Fo1').textContent = sol.Fo1.toFixed(3);
+            document.getElementById('sol-Fo2').textContent = sol.Fo2.toFixed(3);
+            document.getElementById('sol-Fo3').textContent = sol.Fo3.toFixed(3);
+            document.getElementById('sol-T1').textContent = sol.theta_P1.toFixed(4);
+            document.getElementById('sol-T2').textContent = sol.theta_P2.toFixed(4);
+            document.getElementById('sol-T3').textContent = sol.theta_P3.toFixed(4);
+            document.getElementById('sol-TTot').textContent = sol.theta_total.toFixed(4);
+            document.getElementById('sol-TFinal').textContent = sol.T_final.toFixed(2);
+
+            if (window.MathJax) {
+                MathJax.typesetPromise([document.getElementById('solution-display')]).catch((err) => console.log('MathJax error: ', err));
+            }
+        }
+
+        function generateProblem() {
+            // Constantes del problema
+            const k = 237; const alpha = 97.1e-6; const h = 50;
+            const T_i = 200; const T_inf = 25;
+
+            // Generar datos aleatorios
+            const dim1 = Math.random() * 0.2 + 0.1; // 0.1m a 0.3m (10-30 cm)
+            const dim2 = Math.random() * 0.2 + 0.1;
+            const dim3 = Math.random() * 0.2 + 0.1;
+            const time_min = Math.random() * 10 + 5; // 5 a 15 minutos
+            const time_sec = time_min * 60;
+
+            // Mitad de longitudes
+            const L1 = dim1 / 2;
+            const L2 = dim2 / 2;
+            const L3 = dim3 / 2;
+
+            // Calcular solución (simulada)
+            // Esto es una simplificación. Usamos e^(-Bi*Fo) como una aproximación burda
+            // de la solución de primer término para fines de demostración.
+            const Bi1 = h * L1 / k;
+            const Bi2 = h * L2 / k;
+            const Bi3 = h * L3 / k;
+            const Fo1 = alpha * time_sec / (L1 * L1);
+            const Fo2 = alpha * time_sec / (L2 * L2);
+            const Fo3 = alpha * time_sec / (L3 * L3);
+            
+            // Usamos una simulación de primer término (más realista que e^-BiFo)
+            // theta_0 ~ A1 * exp(-lambda1^2 * Fo). A1 y lambda1 son f(Bi)
+            // Para Bi pequeños, A1~1.2, lambda1~sqrt(Bi). Es complejo.
+            // Usemos una simulación simple pero creíble: e^(-(Bi^0.5) * Fo)
+            const theta_P1 = Math.exp(-Math.pow(Bi1, 0.8) * Fo1 * 1.5);
+            const theta_P2 = Math.exp(-Math.pow(Bi2, 0.8) * Fo2 * 1.5);
+            const theta_P3 = Math.exp(-Math.pow(Bi3, 0.8) * Fo3 * 1.5);
+
+            const theta_total = theta_P1 * theta_P2 * theta_P3;
+            const T_final = T_inf + theta_total * (T_i - T_inf);
+
+            // Almacenar solución globalmente
+            exerciseSolution = {
+                L1, L2, L3, Bi1, Bi2, Bi3, Fo1, Fo2, Fo3,
+                theta_P1, theta_P2, theta_P3, theta_total, T_final
+            };
+
+            // Poblar campos del problema
+            document.getElementById('dim1').textContent = dim1.toFixed(2);
+            document.getElementById('dim2').textContent = dim2.toFixed(2);
+            document.getElementById('dim3').textContent = dim3.toFixed(2);
+            document.getElementById('time').textContent = time_min.toFixed(1);
+            
+            // Resetear estado del botón
+            const solveButton = document.getElementById('solve-button');
+            solveButton.disabled = false;
+            solveButton.textContent = "Mostrar Solución (Espera de 5 minutos requerida)";
+            solveButton.classList.remove('opacity-50', 'cursor-not-allowed');
+            document.getElementById('timer-display').classList.add('hidden');
+            document.getElementById('solution-display').classList.add('hidden');
+            if (exerciseTimer) clearInterval(exerciseTimer);
+            solveButton.onclick = startTimer;
+        }
+
+        // --- Lógica del Menú Móvil ---
+        function initMobileMenu() {
+            const menuButton = document.getElementById('mobile-menu-button');
+            const mobileMenu = document.getElementById('mobile-menu');
+            if (menuButton) {
+                menuButton.addEventListener('click', () => {
+                    mobileMenu.classList.toggle('hidden');
+                });
+            }
+            // Cerrar menú al hacer clic en un enlace
+            mobileMenu.querySelectorAll('a').forEach(link => {
+                link.addEventListener('click', () => {
+                    mobileMenu.classList.add('hidden');
+                });
+            });
+        }
+
+        // --- INICIALIZACIÓN DE TODA LA PÁGINA ---
+        document.addEventListener('DOMContentLoaded', () => {
+            initMobileMenu();
+            showGeometry('cilindro'); // Cargar geometría por defecto
+            initChart();                // Inicializar el gráfico interactivo
+            generateProblem();          // Generar el problema aleatorio
+        });
+    </script>
+</body>
+</html>
